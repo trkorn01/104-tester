@@ -1,0 +1,16 @@
+[project]
+name = "tester104"
+version = "0.3.0"
+description = "IEC 60870-5-104 Master / Slave test aracı"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "pystray>=0.19", "pillow>=10"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "httpx"]
+build = ["pyinstaller>=6"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

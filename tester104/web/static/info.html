@@ -1,0 +1,605 @@
+<div class="hero">
+  <h1>IEC 60870-5-104 Rehberi</h1>
+  <p>Trafo merkezindeki bir kesicinin durumu, kumanda merkezindeki ekrana nasıl ulaşır? Bu rehber, hiç bilmeyen birine de enerji otomasyonu mühendisine de 104 protokolünü baştan sona, örneklerle ve bayt bayt anlatır.</p>
+  <div class="chips"><span>⚡ Enerji otomasyonu</span><span>📡 Telekontrol</span><span>🧩 Bayt bayt örnekler</span><span>🛠 Etkileşimli araçlar</span><span>⏱ ~40 dk okuma</span></div>
+  <svg class="deco" viewBox="0 0 240 150" aria-hidden="true">
+    <g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".95">
+      <path d="M40 140 L58 40 L76 140 M47 100 H69 M51 76 H65 M44 60 H72 M58 40 V28"/>
+      <path d="M36 60 H80" />
+      <rect x="160" y="70" width="62" height="44" rx="6"/><path d="M172 126 H210 M191 114 V126"/>
+      <path d="M170 82 h14 M170 92 h28 M170 102 h20" opacity=".7"/>
+    </g>
+    <path class="flow" d="M84 70 C 110 40, 135 40, 156 80" fill="none" stroke="#9fd0ff" stroke-width="2.2"/>
+    <path d="M100 36 a16 16 0 0 1 22 0 M95 28 a24 24 0 0 1 32 0" fill="none" stroke="#fff" stroke-width="2" opacity=".7" stroke-linecap="round"/>
+    <text x="104" y="132" font-size="22" font-weight="800" style="fill:#fff">104</text>
+  </svg>
+</div>
+
+<!-- ============================================================ 1 -->
+<section class="g" id="g-nedir" style="--hc:var(--s1)">
+<h2><span class="n">1</span>104 nedir? Neden var?</h2>
+<p class="lead">Elektrik şebekesi binlerce kilometreye yayılmış dev bir makinedir. Onu tek bir merkezden izleyip yönetebilmek için sahadaki cihazların merkezle aynı dili konuşması gerekir. IEC 60870-5-104 bu ortak dildir.</p>
+
+<div class="metaphor"><span class="ic">✉️</span><div><b class="t">Benzetme: posta sistemi</b>
+<p>Her trafo merkezini bir <b>şube</b>, kumanda merkezini (SCADA) de <b>genel müdürlük</b> gibi düşünün. Şubeler merkeze düzenli olarak <b>mektup</b> yollar: "Kesici kapandı", "Gerilim 154,2 kV". Merkez de şubelere <b>talimat</b> gönderir: "Kesiciyi aç". 104, bu mektupların hangi zarfa konacağını, zarfın üstüne ne yazılacağını ve mektubun ulaştığının nasıl teyit edileceğini tarif eden <b>posta yönetmeliğidir</b>. Yol olarak da TCP/IP, yani bilgisayar ağı kullanılır.</p></div></div>
+
+<figure>
+<svg viewBox="0 0 900 250" role="img" aria-label="SCADA merkezi, ağ ve sahadaki RTU’lar">
+  <rect x="20" y="70" width="190" height="110" rx="14" fill="color-mix(in srgb, var(--s1) 14%, var(--surface))" stroke="var(--s1)" stroke-width="2"/>
+  <text x="115" y="100" text-anchor="middle" font-weight="700" font-size="16">Kumanda merkezi</text>
+  <text x="115" y="122" text-anchor="middle" class="muted" font-size="13">SCADA · Master · İstemci</text>
+  <rect x="45" y="135" width="140" height="30" rx="6" fill="var(--surface3)"/><text x="115" y="155" text-anchor="middle" font-size="12" class="mono">Bu yazılım = Master</text>
+  <path d="M215 125 H330" stroke="var(--s1)" stroke-width="3" class="flow"/>
+  <ellipse cx="420" cy="125" rx="88" ry="50" fill="var(--surface3)" stroke="var(--line2)" stroke-width="2"/>
+  <text x="420" y="120" text-anchor="middle" font-weight="700" font-size="15">TCP/IP ağı</text>
+  <text x="420" y="140" text-anchor="middle" class="muted" font-size="12">fiber · MPLS · 4G · VPN</text>
+  <path d="M508 105 C 560 60, 600 55, 640 55" stroke="var(--s3)" stroke-width="3" fill="none" class="flow"/>
+  <path d="M508 125 H640" stroke="var(--s3)" stroke-width="3" class="flow"/>
+  <path d="M508 145 C 560 190, 600 195, 640 195" stroke="var(--s3)" stroke-width="3" fill="none" class="flow"/>
+  <g font-size="13">
+    <rect x="645" y="30" width="235" height="50" rx="10" fill="color-mix(in srgb, var(--s3) 14%, var(--surface))" stroke="var(--s3)" stroke-width="2"/>
+    <text x="660" y="52" font-weight="700">🏭 154 kV TM — RTU</text><text x="660" y="70" class="muted" font-size="12">CA = 10 · port 2404 · Slave</text>
+    <rect x="645" y="100" width="235" height="50" rx="10" fill="color-mix(in srgb, var(--s3) 14%, var(--surface))" stroke="var(--s3)" stroke-width="2"/>
+    <text x="660" y="122" font-weight="700">☀️ GES — Saha kontrolcüsü</text><text x="660" y="140" class="muted" font-size="12">CA = 20 · Slave</text>
+    <rect x="645" y="170" width="235" height="50" rx="10" fill="color-mix(in srgb, var(--s3) 14%, var(--surface))" stroke="var(--s3)" stroke-width="2"/>
+    <text x="660" y="192" font-weight="700">🌬 RES — Gateway</text><text x="660" y="210" class="muted" font-size="12">CA = 30 · Slave</text>
+  </g>
+  <text x="270" y="112" text-anchor="middle" font-size="11" class="muted">komutlar →</text>
+  <text x="270" y="146" text-anchor="middle" font-size="11" class="muted">← ölçüm, durum</text>
+</svg>
+<figcaption>Tipik bir 104 ağı. Merkez (Master) bağlantıyı başlatır; sahadaki her cihaz (Slave) TCP 2404 portunda dinler.</figcaption>
+</figure>
+
+<h3>Nerelerde kullanılır?</h3>
+<div class="cards">
+  <div class="card" style="--cc:var(--s1)"><h4><span class="e">🏢</span>İletim ve dağıtım</h4><p>Ulusal yük dağıtım merkezleri, dağıtım şirketlerinin SCADA/DMS sistemleri ve trafo merkezi RTU’ları.</p></div>
+  <div class="card" style="--cc:var(--s4)"><h4><span class="e">☀️</span>Yenilenebilir santraller</h4><p>GES/RES saha kontrolcüleri, güç santrali kontrolcüleri (PPC), inverter gateway’leri, şebekeye bağlantı izlemesi.</p></div>
+  <div class="card" style="--cc:var(--s3)"><h4><span class="e">💧</span>Su ve doğalgaz</h4><p>Pompa istasyonları, depolar, vana ve basınç ölçümleri. Uzak saha izlemesi gereken her yerde.</p></div>
+  <div class="card" style="--cc:var(--s7)"><h4><span class="e">🔁</span>Ağ geçitleri</h4><p>IEC 61850, Modbus veya DNP3 konuşan cihazları 104 ile üst sisteme bağlayan protokol dönüştürücüler.</p></div>
+</div>
+
+<h3>Aile ağacı: 101, 103, 104 ve 61850</h3>
+<table class="t">
+  <tr><th>Standart</th><th>Ortam</th><th>Kullanım</th><th>Benzetme</th></tr>
+  <tr><td><b>IEC 60870-5-101</b></td><td>Seri hat (RS-232/485, modem)</td><td>Eski telekontrol hatları, uzun mesafe</td><td>Aynı mektup, posta güvercini ile</td></tr>
+  <tr><td><b>IEC 60870-5-104</b></td><td>TCP/IP (Ethernet)</td><td>Merkez ↔ istasyon telekontrolü</td><td>Aynı mektup, kargo ağı ile</td></tr>
+  <tr><td><b>IEC 60870-5-103</b></td><td>Seri hat</td><td>Koruma rölesi ↔ istasyon</td><td>Şube içi dahili yazışma</td></tr>
+  <tr><td><b>IEC 61850</b></td><td>Ethernet (MMS, GOOSE, SV)</td><td>Trafo merkezi içi otomasyon</td><td>Bambaşka, nesne yönelimli bir dil</td></tr>
+</table>
+<div class="note"><b>101 ile 104 kardeştir</b>Veri tipleri, iletim nedenleri ve adresleme neredeyse aynıdır. 104, 101’in uygulama katmanını alıp TCP/IP üzerine taşır ve bağlantı yönetimi için APCI adlı yeni bir zarf ekler.</div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="g" id="g-roller" style="--hc:var(--s3)">
+<h2><span class="n">2</span>Roller: Master ve Slave</h2>
+<p class="lead">104’te iki taraf vardır. Kimin bağlandığını, kimin veri ürettiğini karıştırmamak işin yarısıdır.</p>
+<div class="two">
+  <div class="card" style="--cc:var(--s1)"><h4><span class="e">🖥</span>Master (kontrol eden istasyon)</h4>
+    <p>SCADA ya da bu test yazılımı. <b>TCP istemcisidir</b>: Slave’in IP adresine ve 2404 portuna bağlanır, veri aktarımını <code>STARTDT</code> ile başlatır, sorgu ve komut gönderir.</p></div>
+  <div class="card" style="--cc:var(--s3)"><h4><span class="e">📟</span>Slave (kontrol edilen istasyon)</h4>
+    <p>RTU, gateway ya da saha kontrolcüsü. <b>TCP sunucusudur</b>: 2404 portunda dinler, ölçüm ve durumları gönderir, gelen komutları uygular ve sonucunu bildirir.</p></div>
+</div>
+<table class="t">
+  <tr><th>Yön</th><th>Standarttaki adı</th><th>Taşıdığı</th><th>Tip adlarının ön eki</th></tr>
+  <tr><td>Slave → Master</td><td>İzleme yönü (monitor direction)</td><td>Durum, ölçüm, sayaç, olay</td><td><span class="pill mon">M_</span> (Monitor)</td></tr>
+  <tr><td>Master → Slave</td><td>Kontrol yönü (control direction)</td><td>Komut, setpoint, sorgu, saat</td><td><span class="pill cmd">C_</span> (Command), <span class="pill par">P_</span> (Parameter)</td></tr>
+</table>
+<div class="note warn"><b>Sık yapılan karışıklık</b>"Sunucu" kelimesi SCADA sunucusunu çağrıştırsa da 104’te TCP sunucusu <b>Slave</b>’dir. SCADA istemci olarak bağlanır. Güvenlik duvarında kuralı buna göre yazın: Master → Slave:2404.</div>
+<div class="note"><b>Yedeklilik</b>Bir Slave’e genellikle birden fazla Master bağlanır (ana ve yedek SCADA). Her bağlantı ayrıdır; aynı anda yalnız birinde <code>STARTDT</code> etkin olur, diğerleri yedekte bekler.</div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="g" id="g-katman" style="--hc:var(--s7)">
+<h2><span class="n">3</span>Zarf içinde zarf: katmanlar</h2>
+<p class="lead">Bir 104 mesajı iç içe geçmiş zarflardan oluşur. En içte asıl bilgi (ASDU) durur; dışına sırasıyla 104’ün kendi zarfı (APCI), TCP, IP ve Ethernet sarılır.</p>
+<figure>
+<svg viewBox="0 0 900 230" role="img" aria-label="Katman yapısı">
+  <rect x="10" y="10" width="880" height="210" rx="14" fill="var(--surface2)" stroke="var(--line2)"/>
+  <text x="26" y="34" font-weight="700" font-size="13" class="muted">Ethernet çerçevesi</text>
+  <rect x="40" y="44" width="830" height="166" rx="12" fill="var(--surface3)" stroke="var(--line2)"/>
+  <text x="56" y="66" font-weight="700" font-size="13" class="muted">IP paketi (kaynak/hedef adres)</text>
+  <rect x="70" y="76" width="780" height="124" rx="12" fill="var(--surface)" stroke="var(--line2)"/>
+  <text x="86" y="98" font-weight="700" font-size="13" class="muted">TCP segmenti (port 2404, sıralı ve güvenilir teslim)</text>
+  <rect x="100" y="108" width="300" height="80" rx="10" fill="color-mix(in srgb, var(--s1) 18%, var(--surface))" stroke="var(--s1)" stroke-width="2"/>
+  <text x="250" y="138" text-anchor="middle" font-weight="700" font-size="16">APCI · 6 bayt</text>
+  <text x="250" y="160" text-anchor="middle" font-size="12" class="muted">104’ün zarfı: başlangıç, uzunluk,</text>
+  <text x="250" y="176" text-anchor="middle" font-size="12" class="muted">sıra numaraları</text>
+  <rect x="410" y="108" width="420" height="80" rx="10" fill="color-mix(in srgb, var(--s7) 18%, var(--surface))" stroke="var(--s7)" stroke-width="2"/>
+  <text x="620" y="138" text-anchor="middle" font-weight="700" font-size="16">ASDU · en fazla 249 bayt</text>
+  <text x="620" y="160" text-anchor="middle" font-size="12" class="muted">Asıl mektup: ne, neden, kimden,</text>
+  <text x="620" y="176" text-anchor="middle" font-size="12" class="muted">hangi nokta, değer, kalite, zaman</text>
+</svg>
+<figcaption>APCI + ASDU = APDU. Bir APDU en fazla 255 bayttır: 68 + uzunluk baytı + 253.</figcaption>
+</figure>
+<div class="metaphor"><span class="ic">📦</span><div><b class="t">Benzetme</b><p><b>ASDU</b> mektubun kendisidir. <b>APCI</b>, kargo firmasının üstüne yapıştırdığı takip etiketidir ("bu 17. paket, senden 12 paket aldım"). TCP ve IP de kamyon ile karayoludur. 104 yalnızca mektubu ve takip etiketini tanımlar; yol işini TCP/IP’ye bırakır.</p></div></div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section class="g" id="g-yasam" style="--hc:var(--s2)">
+<h2><span class="n">4</span>Bir bağlantının hayatı</h2>
+<p class="lead">Kablo takıldığı andan ilk ölçüm gelene kadar neler olur? Bu yazılımın <b>Çerçeve kaydı</b> sayfasında aynı sırayı canlı izleyebilirsiniz.</p>
+<figure>
+<svg viewBox="0 0 900 600" role="img" aria-label="104 bağlantı sıra diyagramı">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="context-stroke"/></marker></defs>
+  <rect x="80" y="10" width="160" height="40" rx="10" fill="color-mix(in srgb, var(--s1) 18%, var(--surface))" stroke="var(--s1)" stroke-width="2"/>
+  <text x="160" y="36" text-anchor="middle" font-weight="700">Master (SCADA)</text>
+  <rect x="660" y="10" width="160" height="40" rx="10" fill="color-mix(in srgb, var(--s3) 18%, var(--surface))" stroke="var(--s3)" stroke-width="2"/>
+  <text x="740" y="36" text-anchor="middle" font-weight="700">Slave (RTU)</text>
+  <path d="M160 50 V590 M740 50 V590" stroke="var(--line2)" stroke-width="2" stroke-dasharray="4 5"/>
+  <g font-size="13">
+    <path d="M160 80 H735" stroke="var(--text3)" stroke-width="2" marker-end="url(#a2)"/><text x="450" y="74" text-anchor="middle" class="muted">① TCP bağlantısı (SYN → SYN/ACK → ACK), port 2404</text>
+    <path d="M160 120 H735" stroke="var(--s1)" stroke-width="2.4" marker-end="url(#a2)"/><text x="450" y="114" text-anchor="middle">② <tspan class="mono" font-weight="700">STARTDT act</tspan> · 68 04 07 00 00 00</text>
+    <path d="M740 155 H165" stroke="var(--s1)" stroke-width="2.4" marker-end="url(#a2)"/><text x="450" y="149" text-anchor="middle">③ <tspan class="mono" font-weight="700">STARTDT con</tspan> · 68 04 0B 00 00 00</text>
+    <path d="M740 190 H165" stroke="var(--s3)" stroke-width="2.4" marker-end="url(#a2)"/><text x="450" y="184" text-anchor="middle">④ M_EI_NA_1 “başlatma bitti” (COT 4), RTU yeni açıldıysa</text>
+    <path d="M160 230 H735" stroke="var(--s2)" stroke-width="2.4" marker-end="url(#a2)"/><text x="450" y="224" text-anchor="middle">⑤ C_IC_NA_1 genel sorgu, COT 6 (aktivasyon)</text>
+    <path d="M740 265 H165" stroke="var(--s2)" stroke-width="2.4" marker-end="url(#a2)"/><text x="450" y="259" text-anchor="middle">⑥ C_IC_NA_1 COT 7 (aktivasyon onayı)</text>
+    <path d="M740 300 H165" stroke="var(--s3)" stroke-width="2.4" marker-end="url(#a2)"/><text x="450" y="294" text-anchor="middle">⑦ Tüm noktalar, COT 20 (genel sorguya yanıt) …</text>
+    <path d="M740 320 H165" stroke="var(--s3)" stroke-width="2.4" marker-end="url(#a2)" opacity=".6"/>
+    <path d="M740 355 H165" stroke="var(--s2)" stroke-width="2.4" marker-end="url(#a2)"/><text x="450" y="349" text-anchor="middle">⑧ C_IC_NA_1 COT 10 (aktivasyon sonu) · tablo tamam</text>
+    <path d="M160 390 H735" stroke="var(--text3)" stroke-width="2" marker-end="url(#a2)"/><text x="450" y="384" text-anchor="middle" class="muted">⑨ S çerçevesi: “şu ana kadar N tanesini aldım”</text>
+    <path d="M740 435 H165" stroke="var(--s5)" stroke-width="2.4" marker-end="url(#a2)"/><text x="450" y="429" text-anchor="middle">⑩ Kesici açıldı → M_DP_TB_1, COT 3 (kendiliğinden) + zaman etiketi</text>
+    <path d="M160 480 H735" stroke="var(--s4)" stroke-width="2.4" marker-end="url(#a2)"/><text x="450" y="474" text-anchor="middle">⑪ Hat sessizse: <tspan class="mono" font-weight="700">TESTFR act</tspan> · 68 04 43 00 00 00</text>
+    <path d="M740 515 H165" stroke="var(--s4)" stroke-width="2.4" marker-end="url(#a2)"/><text x="450" y="509" text-anchor="middle"><tspan class="mono" font-weight="700">TESTFR con</tspan> · 68 04 83 00 00 00 (“buradayım”)</text>
+    <path d="M160 560 H735" stroke="var(--s8)" stroke-width="2.4" marker-end="url(#a2)"/><text x="450" y="554" text-anchor="middle">⑫ Kapatırken <tspan class="mono" font-weight="700">STOPDT act/con</tspan> (13 / 23), ardından TCP kapanır</text>
+  </g>
+</svg>
+<figcaption>TCP bağlansa bile <b>STARTDT</b> gelmeden Slave veri göndermez. "Bağlandım ama veri yok" sorununun en sık nedeni budur.</figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ 5 -->
+<section class="g" id="g-apci" style="--hc:var(--s1)">
+<h2><span class="n">5</span>APCI: 104’ün zarfı ve 3 çerçeve türü</h2>
+<p class="lead">Her 104 çerçevesi <code>68</code> ile başlar, ardından uzunluk baytı ve 4 kontrol baytı gelir. Kontrol baytlarının ilk bitleri çerçevenin türünü söyler.</p>
+<div class="bytes"><span data-g="apci">68<small>START</small></span><span data-g="apci">LL<small>uzunluk</small></span><span data-g="apci" class="w4">K1 K2 K3 K4<small>4 kontrol baytı</small></span><span class="sep">+</span><span data-g="elem" class="w4">ASDU (varsa)<small>en fazla 249 bayt</small></span></div>
+
+<div class="cards">
+  <div class="card" style="--cc:var(--s1)"><h4><span class="e">📄</span>I çerçevesi (Information)</h4>
+    <p>İçinde <b>veri</b> (ASDU) taşıyan tek tür. İki sıra numarası taşır: N(S) "bu benim kaçıncı mesajım", N(R) "senden kaç mesaj aldım".</p>
+    <p><code>K1 bit0 = 0</code></p></div>
+  <div class="card" style="--cc:var(--s3)"><h4><span class="e">✅</span>S çerçevesi (Supervisory)</h4>
+    <p>Yalnızca <b>alındı onayı</b>dır; veri taşımaz. Söylenecek veri olmadığında "N(R)’ye kadar her şeyi aldım" demek için kullanılır.</p>
+    <p><code>01 00 NR NR</code></p></div>
+  <div class="card" style="--cc:var(--s4)"><h4><span class="e">🔧</span>U çerçevesi (Unnumbered)</h4>
+    <p>Bağlantı <b>yönetimi</b>: başlat, durdur, test et. Sıra numarası yoktur.</p>
+    <p><code>K1 bit0-1 = 11</code></p></div>
+</div>
+
+<h3>U çerçeveleri: ezberlemeye değer 6 bayt</h3>
+<table class="t">
+  <tr><th>Komut</th><th>Tam çerçeve</th><th>Anlamı</th><th>Kim gönderir?</th></tr>
+  <tr><td><b>STARTDT act</b></td><td><code>68 04 07 00 00 00</code></td><td>Veri aktarımını başlat</td><td>Master</td></tr>
+  <tr><td><b>STARTDT con</b></td><td><code>68 04 0B 00 00 00</code></td><td>Başlatma onaylandı</td><td>Slave</td></tr>
+  <tr><td><b>STOPDT act</b></td><td><code>68 04 13 00 00 00</code></td><td>Veri aktarımını durdur</td><td>Master</td></tr>
+  <tr><td><b>STOPDT con</b></td><td><code>68 04 23 00 00 00</code></td><td>Durdurma onaylandı</td><td>Slave</td></tr>
+  <tr><td><b>TESTFR act</b></td><td><code>68 04 43 00 00 00</code></td><td>"Orada mısın?"</td><td>Her iki taraf</td></tr>
+  <tr><td><b>TESTFR con</b></td><td><code>68 04 83 00 00 00</code></td><td>"Buradayım"</td><td>Her iki taraf</td></tr>
+</table>
+
+<h3>I çerçevesindeki sıra numaraları</h3>
+<p>N(S) ve N(R) 15 bitlik sayılardır (0…32767, sonra başa döner). İki bayta <b>1 bit sola kaydırılarak</b> ve düşük bayt önce (little-endian) yazılır. Bu yüzden ham baytı ikiye bölmek gerekir.</p>
+<div class="bytes"><span data-g="apci">68</span><span data-g="apci">12</span><span data-g="apci" class="w2">0A 00<small>N(S): 0x000A ÷ 2 = 5</small></span><span data-g="apci" class="w2">06 00<small>N(R): 0x0006 ÷ 2 = 3</small></span><span class="sep">…</span></div>
+<p>Bu örnekte Slave şöyle diyor: "Bu benim 5 numaralı mesajım. Senden 3 mesaj aldım; bir sonraki beklediğim 3 numaralı."</p>
+<div class="note bad"><b>Sıra hatası = bağlantı kesilir</b>Beklenen N(S) yerine başka bir sayı gelirse (mesaj kaybolmuş ya da tekrar edilmişse) standart gereği bağlantı kapatılır ve yeniden kurulur. Bu yazılım bunu <i>sıra hatası</i> sayacında gösterir.</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section class="g" id="g-zaman" style="--hc:var(--s4)">
+<h2><span class="n">6</span>k, w ve t0…t3 zamanlayıcıları</h2>
+<p class="lead">Bu parametreler iki tarafın birbirini ne kadar bekleyeceğini ve kaç mesajı onaysız bırakabileceğini belirler. Uyumsuz ayarlar, ara ara kopan bağlantıların bir numaralı nedenidir.</p>
+<div class="metaphor"><span class="ic">🚚</span><div><b class="t">Benzetme: kargo ve teslim tutanağı</b>
+<p><b>k</b>: Gönderici, tutanak imzalanmadan en fazla kaç koli yollayabilir? (varsayılan 12)<br>
+<b>w</b>: Alıcı en geç kaç koli aldıktan sonra tutanak imzalamak zorundadır? (varsayılan 8)<br>
+k sınırına gelen gönderici durur ve onay bekler. Bu nedenle <b>w, k’dan küçük olmalıdır</b>; standart w ≤ ⅔·k önerir.</p></div></div>
+<table class="t">
+  <tr><th>Parametre</th><th>Varsayılan</th><th>Ne ölçer?</th><th>Süre dolarsa</th></tr>
+  <tr><td><b>t0</b></td><td>30 s</td><td>TCP bağlantısının kurulması için beklenen süre</td><td>Bağlantı denemesi başarısız sayılır</td></tr>
+  <tr><td><b>t1</b></td><td>15 s</td><td>Gönderilen I veya U çerçevesine onay beklenen süre</td><td><b>Bağlantı kapatılır</b>, ciddi hata</td></tr>
+  <tr><td><b>t2</b></td><td>10 s</td><td>Veri alındıktan sonra S onayı göndermeden önce en fazla beklenecek süre (t2 &lt; t1)</td><td>S çerçevesi gönderilir</td></tr>
+  <tr><td><b>t3</b></td><td>20 s</td><td>Hat hiç konuşmazsa TESTFR gönderilene kadar geçen süre</td><td>TESTFR act gönderilir</td></tr>
+</table>
+<figure>
+<svg viewBox="0 0 900 140" role="img" aria-label="Zamanlayıcı zaman çizelgesi">
+  <path d="M30 70 H870" stroke="var(--line2)" stroke-width="2"/>
+  <g font-size="12">
+    <circle cx="60" cy="70" r="7" fill="var(--s1)"/><text x="60" y="50" text-anchor="middle">I çerçevesi gönderildi</text>
+    <rect x="60" y="85" width="420" height="16" rx="8" fill="color-mix(in srgb, var(--bad) 25%, transparent)" stroke="var(--bad)"/>
+    <text x="270" y="97" text-anchor="middle" font-weight="700">t1 = 15 s: onay gelmezse bağlantı kesilir</text>
+    <circle cx="250" cy="70" r="7" fill="var(--s3)"/><text x="250" y="50" text-anchor="middle">S onayı geldi ✓</text>
+    <rect x="250" y="110" width="560" height="16" rx="8" fill="color-mix(in srgb, var(--s4) 25%, transparent)" stroke="var(--s4)"/>
+    <text x="530" y="122" text-anchor="middle" font-weight="700">t3 = 20 s sessizlik → TESTFR act</text>
+    <circle cx="810" cy="70" r="7" fill="var(--s4)"/><text x="810" y="50" text-anchor="middle">TESTFR</text>
+  </g>
+</svg>
+</figure>
+<div class="note good"><b>Pratik ayar önerisi</b>Uydu, 4G gibi yavaş ve gecikmeli hatlarda t1’i büyütün (30 s gibi). LAN’da varsayılanlar yeterlidir. İki tarafın değerleri farklı olabilir, ama <b>Master’ın t1’i Slave’in t2’sinden büyük olmalıdır</b>; yoksa onay gelmeden süre dolar.</div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section class="g" id="g-asdu" style="--hc:var(--s7)">
+<h2><span class="n">7</span>ASDU: mektubun kendisi</h2>
+<p class="lead">ASDU’nun 6 baytlık başlığı mektubun "konu satırı"dır: ne tür veri, kaç tane, neden gönderildiği ve hangi istasyondan geldiği. Ardından bilgi nesneleri gelir.</p>
+<div class="legend"><span data-g="head"><i></i>Başlık</span><span data-g="ioa"><i></i>Nokta adresi (IOA)</span><span data-g="elem"><i></i>Değer + kalite</span><span data-g="time"><i></i>Zaman etiketi</span></div>
+<div class="bytes">
+  <span data-g="head">0D<small>Tip = 13</small></span>
+  <span data-g="head">01<small>VSQ: 1 nesne</small></span>
+  <span data-g="head">03<small>COT = 3</small></span>
+  <span data-g="head">00<small>OA</small></span>
+  <span data-g="head" class="w2">01 00<small>CA = 1</small></span>
+  <span class="sep">|</span>
+  <span data-g="ioa" class="w3">02 01 0A<small>IOA = 10.1.2</small></span>
+  <span data-g="elem" class="w4">00 80 66 43<small>float = 230.5</small></span>
+  <span data-g="elem">00<small>QDS: iyi</small></span>
+</div>
+<p>Bu ASDU’nun anlamı: <i>"1 numaralı istasyondaki 10.1.2 noktasının değeri <b>kendiliğinden</b> (spontan) <b>230,5</b> oldu, kalitesi iyi."</i></p>
+<table class="t">
+  <tr><th>Alan</th><th>Bayt</th><th>Açıklama</th></tr>
+  <tr><td><b>TypeID</b></td><td>1</td><td>Verinin türü: tekli nokta, ölçüm, komut… <a href="#bilgi" data-to="g-tipler">Veri tipleri</a> bölümüne bakın.</td></tr>
+  <tr><td><b>VSQ</b></td><td>1</td><td>Bit 7 <b>SQ</b>, bit 0-6 <b>nesne sayısı</b> (en fazla 127).</td></tr>
+  <tr><td><b>COT</b></td><td>1 (veya 2)</td><td>Bit 0-5 <b>iletim nedeni</b>, bit 6 <b>P/N</b> (negatif onay), bit 7 <b>T</b> (test). İkinci bayt varsa "kaynak adres" (OA) olur.</td></tr>
+  <tr><td><b>CA</b></td><td>2 (veya 1)</td><td>Ortak adres = <b>istasyon numarası</b>. 65535 tüm istasyonlara yayındır.</td></tr>
+  <tr><td><b>IOA</b></td><td>3 (veya 1-2)</td><td>Bilgi nesnesi adresi = <b>sinyalin numarası</b>.</td></tr>
+</table>
+<h3>SQ biti: adres tasarrufu</h3>
+<div class="two">
+  <div class="card" style="--cc:var(--s2)"><h4>SQ = 0 (en yaygın)</h4><p>Her nesne kendi IOA’sını taşır. Birbirinden uzak adreslerdeki değişimleri tek mesajda göndermeye yarar.</p>
+    <div class="bytes"><span data-g="ioa">IOA₁</span><span data-g="elem">değer₁</span><span data-g="ioa">IOA₂</span><span data-g="elem">değer₂</span></div></div>
+  <div class="card" style="--cc:var(--s3)"><h4>SQ = 1 (dizi)</h4><p>Yalnız ilk IOA yazılır; sonrakiler +1, +2… diye sayılır. Genel sorguda ardışık noktaları sıkıştırmak için kullanılır.</p>
+    <div class="bytes"><span data-g="ioa">IOA</span><span data-g="elem">değer₁</span><span data-g="elem">değer₂</span><span data-g="elem">değer₃</span></div></div>
+</div>
+<div class="note warn"><b>Adres uzunlukları ayarlanabilir</b>Standart 104’te COT 2 bayt, CA 2 bayt, IOA 3 bayttır. Eski sistemlerde farklı uzunluklar görülür. İki taraf uyuşmazsa çerçeveler "bozuk" görünür; ilk kontrol edilecek ayar budur.</div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section class="g" id="g-ioa" style="--hc:var(--s2)">
+<h2><span class="n">8</span>IOA ve sinyal listesi planlaması</h2>
+<p class="lead">IOA 3 bayttır, yani 0 ile 16.777.215 arasında bir sayıdır. Mühendislik pratiğinde bu sayı genellikle <b>üç parçalı</b> bir adres gibi kullanılır: <code>x.y.z</code>. Her parça 0…255 arasıdır.</p>
+<div class="metaphor"><span class="ic">🏠</span><div><b class="t">Benzetme: posta adresi</b><p><b>10.1.2</b> = "10 numaralı <b>il</b> (istasyon veya bölge), 1 numaralı <b>bina</b> (cihaz, inverter, fider), 2 numaralı <b>daire</b> (sinyal)". Sinyal listesine bakan herkes adresten sinyalin nerede olduğunu anlar.</p></div></div>
+<div class="bytes">
+  <span data-g="ioa">0A<small>1. bayt = 10 · istasyon</small></span>
+  <span data-g="ioa">01<small>2. bayt = 1 · cihaz</small></span>
+  <span data-g="ioa">02<small>3. bayt = 2 · veri</small></span>
+  <span class="sep">=</span>
+  <span data-g="head" class="w3">10·65536 + 1·256 + 2<small>= 655618 (düz sayı)</small></span>
+</div>
+<p>Hatta ise baytlar <b>ters sırada</b> gider (önce düşük bayt): <code>02 01 0A</code>. Bu yüzden ham çerçeveye bakarken adresi sondan başa okumak gerekir.</p>
+<h3>Örnek sinyal listesi: bir GES</h3>
+<table class="t">
+  <tr><th>IOA (x.y.z)</th><th>Düz IOA</th><th>Sinyal</th><th>Tip</th></tr>
+  <tr><td><code>10.1.1</code></td><td>655617</td><td>İnverter 1, çalışıyor</td><td>M_SP_TB_1</td></tr>
+  <tr><td><code>10.1.2</code></td><td>655618</td><td>İnverter 1, aktif güç (kW)</td><td>M_ME_NC_1</td></tr>
+  <tr><td><code>10.2.1</code></td><td>655873</td><td>İnverter 2, çalışıyor</td><td>M_SP_TB_1</td></tr>
+  <tr><td><code>10.2.2</code></td><td>655874</td><td>İnverter 2, aktif güç (kW)</td><td>M_ME_NC_1</td></tr>
+  <tr><td><code>10.100.1</code></td><td>681985</td><td>Kesici Q1 durumu</td><td>M_DP_TB_1</td></tr>
+  <tr><td><code>10.200.1</code></td><td>706561</td><td>Kesici Q1 komutu</td><td>C_DC_NA_1</td></tr>
+</table>
+<div class="note good"><b>Bu yazılımda</b><b>Ayarlar → IOA gösterimi</b> ya da <b>Statik</b> sayfasındaki "x.y.z" düğmesi ile tüm tablolar bu biçime geçer. Statik’te noktaları istasyona (1. bayt) ya da cihaza (ilk iki bayt) göre gruplayabilirsiniz. IOA girilen her alana <code>10.1.2</code> veya <code>655618</code> yazabilirsiniz.</div>
+<div class="tool" id="tool-ioa"><div class="tt">IOA dönüştürücü</div>
+  <div class="row"><label>Düz IOA<input id="ti-n" value="655618" class="w120"></label><span style="padding-bottom:8px">⇄</span>
+    <label>x.y.z<input id="ti-s" value="10.1.2" class="w120"></label></div>
+  <div class="out" id="ti-out"></div></div>
+<div class="note"><b>CA ile IOA arasındaki fark</b><b>CA</b> (ortak adres) istasyonu seçer: "hangi RTU?". <b>IOA</b> o istasyondaki sinyali seçer: "hangi nokta?". Aynı IOA farklı CA’larda bambaşka sinyaller olabilir. Bu yazılım her noktayı <code>CA:IOA</code> çifti ile tanır.</div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section class="g" id="g-tipler" style="--hc:var(--s1)">
+<h2><span class="n">9</span>Veri tipleri: hangi sinyal hangi tiple gider?</h2>
+<p class="lead">TypeID, değerin hangi biçimde kodlandığını söyler. Adlar bir kalıba uyar: <code>M_SP_TB_1</code> = <b>M</b>onitor, <b>S</b>ingle <b>P</b>oint, <b>T</b>ime tag <b>B</b> (CP56). <code>NA</code> zaman etiketi yok demektir.</p>
+
+<h3>Durum bilgileri</h3>
+<div class="cards">
+  <div class="card" style="--cc:var(--s1)"><h4><span class="e">💡</span>Tekli nokta · 1 / 30</h4>
+    <p>Açık/kapalı, var/yok. <b>Örnek:</b> "Alarm var", "Uzak/Yerel anahtarı", "Röle trip".</p>
+    <p><code>SIQ</code>: bit0 = değer (0/1), üst bitler kalite.</p></div>
+  <div class="card" style="--cc:var(--s2)"><h4><span class="e">🔀</span>Çift nokta · 3 / 31</h4>
+    <p>İki kontaktan okunan konum. <b>Örnek:</b> kesici, ayırıcı, toprak ayırıcısı.</p>
+    <p>Ara konum ve hata durumunu da gösterebilir (aşağıya bakın).</p></div>
+  <div class="card" style="--cc:var(--s4)"><h4><span class="e">🪜</span>Kademe konumu · 5 / 32</h4>
+    <p>Trafo kademe değiştiricisinin konumu: −64…+63. Bit 7 = "kademe geçişte".</p></div>
+  <div class="card" style="--cc:var(--s7)"><h4><span class="e">🔢</span>32 bit dizi · 7 / 33</h4>
+    <p>32 durumu tek pakette taşır. Durum kelimeleri ve paket alarmlar için kullanılır.</p></div>
+</div>
+
+<h3>Çift nokta: neden iki bit?</h3>
+<p>Kesicinin "açık" ve "kapalı" yardımcı kontakları ayrı ayrı okunur. İkisinin birlikte değerlendirilmesi, kontak arızasını ve hareket anını yakalar.</p>
+<div class="cards">
+  <div class="card" style="--cc:var(--text3)"><div class="big">00</div><h4>Ara konum</h4><p>Kesici hareket ediyor (normalde birkaç yüz ms). Uzun sürerse arıza vardır.</p></div>
+  <div class="card" style="--cc:var(--good)"><div class="big">01</div><h4>AÇIK (OFF)</h4><p>Kesici açık, akım yok.</p></div>
+  <div class="card" style="--cc:var(--bad)"><div class="big">10</div><h4>KAPALI (ON)</h4><p>Kesici kapalı, hat enerjili.</p></div>
+  <div class="card" style="--cc:var(--warn)"><div class="big">11</div><h4>Belirsiz / hatalı</h4><p>İki kontak birden "evet" diyor. Kablo veya kontak arızası.</p></div>
+</div>
+<div class="note warn"><b>Renk geleneği</b>Enerji sektöründe kesicinin <b>kapalı</b> (enerjili) durumu genellikle <b>kırmızı</b>, <b>açık</b> durumu <b>yeşil</b> gösterilir. Bu, trafik ışığı mantığının tersidir: kırmızı "dikkat, gerilim var" demektir.</div>
+
+<h3>Ölçümler: üç farklı kodlama</h3>
+<div class="cards">
+  <div class="card" style="--cc:var(--s3)"><h4>Normalize · 9 / 34</h4>
+    <p>−1 ile +1 arası kesir, 2 bayt. Değer = ham ÷ 32768.</p>
+    <div class="bytes"><span data-g="elem" class="w2">00 40<small>0x4000 = 16384 → 0,5</small></span></div>
+    <p>Gerçek birime çevirmek için çarpan gerekir (0,5 × 200 A = 100 A). Eski sistemlerde yaygındır.</p></div>
+  <div class="card" style="--cc:var(--s2)"><h4>Ölçekli · 11 / 35</h4>
+    <p>−32768…+32767 tamsayı, 2 bayt. Ondalık için bölen kullanılır.</p>
+    <div class="bytes"><span data-g="elem" class="w2">01 09<small>0x0901 = 2305 → ÷10 = 230,5</small></span></div>
+    <p>Bölen (÷10, ÷100) iki taraf arasında <b>sinyal listesinde</b> anlaşılır; protokolde yazmaz.</p></div>
+  <div class="card" style="--cc:var(--s1)"><h4>Kayan nokta · 13 / 36</h4>
+    <p>IEEE 754 tek duyarlıklı float, 4 bayt. Doğrudan mühendislik birimi taşır.</p>
+    <div class="bytes"><span data-g="elem" class="w4">00 80 66 43<small>0x43668000 → 230,5</small></span></div>
+    <p>Yeni projelerde en çok tercih edilen tiptir: çarpan derdi yoktur.</p></div>
+  <div class="card" style="--cc:var(--s5)"><h4>Sayaç · 15 / 37</h4>
+    <p>Enerji sayacı (kWh): 32 bit + sıra numarası + taşma bayrakları.</p>
+    <p>Spontan gönderilmez; <b>sayaç sorgusu</b> (C_CI_NA_1) ile dondurulup okunur.</p></div>
+</div>
+<div class="tool" id="tool-num"><div class="tt">Ölçüm kodlayıcı: değer ⇄ bayt</div>
+  <div class="row"><label>Değer<input id="tn-v" value="230.5" class="w120"></label>
+  <label>Ölçekli bölen<select id="tn-div"><option>1</option><option selected>10</option><option>100</option><option>1000</option></select></label>
+  <label>Normalize tam ölçek<input id="tn-fs" value="500" class="w120"></label></div>
+  <div class="out" id="tn-out"></div></div>
+
+<h3>Komutlar</h3>
+<div class="cards">
+  <div class="card" style="--cc:var(--s2)"><h4>Tekli komut · 45 / 58</h4><p>ON/OFF tek bit. Örnek: reset, alarm onayı, bir fonksiyonu devreye alma.</p></div>
+  <div class="card" style="--cc:var(--s2)"><h4>Çift komut · 46 / 59</h4><p>Kesici ve ayırıcı aç/kapa. 01 = AÇ, 10 = KAPA. En kritik komut türüdür.</p></div>
+  <div class="card" style="--cc:var(--s2)"><h4>Kademe komutu · 47 / 60</h4><p>Trafo kademesini bir adım yukarı ya da aşağı alır.</p></div>
+  <div class="card" style="--cc:var(--s2)"><h4>Setpoint · 48-50 / 61-63</h4><p>Ayar değeri gönderir. Örnek: GES aktif güç sınırı (%), reaktif güç, cos φ.</p></div>
+</div>
+<h3>Tüm tipler</h3>
+<p>Aşağıdaki tablo bu yazılımın desteklediği tiplerdir. Gruplar renkle ayrılır: <span class="pill mon">izleme</span> <span class="pill cmd">komut</span> <span class="pill sys">sistem</span> <span class="pill par">parametre</span></p>
+<div id="info-types"></div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="g" id="g-kalite" style="--hc:var(--s8)">
+<h2><span class="n">10</span>Kalite bitleri: değere güvenebilir miyim?</h2>
+<p class="lead">Her izleme verisi yanında bir <b>kalite baytı</b> (QDS) taşır. Değer 230,5 görünse bile kalite "geçersiz" diyorsa o sayı ekranda gri gösterilmeli ve otomasyon kararlarında kullanılmamalıdır.</p>
+<div class="metaphor"><span class="ic">🩺</span><div><b class="t">Benzetme: tahlil sonucu</b><p>Değer tahlil sonucudur, kalite bitleri ise kenara düşülen nottur: "numune bozuk" (IV), "eski tarihli" (NT), "elle girildi" (SB), "cihaz kilitli" (BL), "ölçüm sınırı aşıldı" (OV). Not yoksa sonuç güvenilirdir.</p></div></div>
+<p><b>Bitlere tıklayın</b>, kalite baytının nasıl değiştiğini görün:</p>
+<div class="bits" id="qbits">
+  <span class="h">bit 7</span><span class="h">bit 6</span><span class="h">bit 5</span><span class="h">bit 4</span><span class="h">bit 3</span><span class="h">bit 2</span><span class="h">bit 1</span><span class="h">bit 0</span>
+  <button type="button" class="b" data-bit="7">IV<small>geçersiz</small></button>
+  <button type="button" class="b" data-bit="6">NT<small>güncel değil</small></button>
+  <button type="button" class="b" data-bit="5">SB<small>yerine konmuş</small></button>
+  <button type="button" class="b" data-bit="4">BL<small>bloke</small></button>
+  <span class="b span3">— (yedek)<small>ölçümlerde 0</small></span>
+  <button type="button" class="b" data-bit="0">OV<small>taşma</small></button>
+</div>
+<div class="tool" style="margin-top:4px"><div class="out" id="q-out"></div></div>
+<table class="t">
+  <tr><th>Bit</th><th>Ad</th><th>Ne zaman 1 olur?</th></tr>
+  <tr><td>7</td><td><b>IV</b> · Invalid</td><td>Ölçüm devresi arızalı, sensör kopuk, IED ile haberleşme yok. Değer kullanılamaz.</td></tr>
+  <tr><td>6</td><td><b>NT</b> · Not Topical</td><td>Değer son güncellemeden beri yenilenmedi; örneğin alt cihazla bağlantı koptu ama son değer tutuluyor.</td></tr>
+  <tr><td>5</td><td><b>SB</b> · Substituted</td><td>Değer operatör tarafından elle girildi ya da otomatik olarak yerine konuldu.</td></tr>
+  <tr><td>4</td><td><b>BL</b> · Blocked</td><td>Değer iletim için kilitlendi; bakım sırasında son değer dondurulur.</td></tr>
+  <tr><td>0</td><td><b>OV</b> · Overflow</td><td>Yalnız ölçümlerde: değer kodlama aralığının dışına taştı.</td></tr>
+</table>
+</section>
+
+<!-- ============================================================ 11 -->
+<section class="g" id="g-cot" style="--hc:var(--s3)">
+<h2><span class="n">11</span>İletim nedeni (COT): bu mesaj neden geldi?</h2>
+<p class="lead">Aynı veri farklı nedenlerle gelebilir: kendiliğinden değiştiği için, sorulduğu için ya da periyodik gönderildiği için. COT bu nedeni söyler ve hata ayıklamanın anahtarıdır.</p>
+<table class="t">
+  <tr><th>COT</th><th>Ad</th><th>Ne zaman görürsünüz?</th></tr>
+  <tr><td><b>1</b></td><td>Periyodik / döngüsel</td><td>Ölçüm, değişmese bile her X saniyede bir gönderilir.</td></tr>
+  <tr><td><b>2</b></td><td>Arka plan taraması</td><td>Düşük öncelikli, yavaş tazeleme.</td></tr>
+  <tr><td><b>3</b></td><td>Spontan (kendiliğinden)</td><td>Değer değişti ya da ölü bandı aştı. En önemli neden budur.</td></tr>
+  <tr><td><b>4</b></td><td>Başlatıldı</td><td>RTU yeniden başladı (M_EI_NA_1).</td></tr>
+  <tr><td><b>5</b></td><td>İstek</td><td>Okuma komutuna (C_RD) yanıt.</td></tr>
+  <tr><td><b>6</b></td><td>Aktivasyon</td><td>Master’dan komut veya sorgu: "yap".</td></tr>
+  <tr><td><b>7</b></td><td>Aktivasyon onayı</td><td>Slave: "aldım, yapıyorum". P/N=1 ise "yapamam".</td></tr>
+  <tr><td><b>8 / 9</b></td><td>Deaktivasyon / onayı</td><td>Komut veya sorgu iptali.</td></tr>
+  <tr><td><b>10</b></td><td>Aktivasyon sonu</td><td>Slave: "işlem bitti". Komutlarda ve GI sonunda gelir.</td></tr>
+  <tr><td><b>11 / 12</b></td><td>Uzak / yerel komut sonucu</td><td>Komut sonucunda değişen durum; 12 = sahada elle yapıldı.</td></tr>
+  <tr><td><b>20</b></td><td>Genel sorguya yanıt</td><td>GI sırasında gelen tüm noktalar. 21…36 grup sorgularıdır.</td></tr>
+  <tr><td><b>37</b></td><td>Sayaç sorgusuna yanıt</td><td>Sayaç değerleri.</td></tr>
+  <tr><td><b>44</b></td><td>Bilinmeyen tip</td><td>Slave bu TypeID’yi desteklemiyor.</td></tr>
+  <tr><td><b>45</b></td><td>Bilinmeyen neden</td><td>Bu COT ile bu tip kabul edilmiyor.</td></tr>
+  <tr><td><b>46</b></td><td>Bilinmeyen CA</td><td>İstasyon adresi yanlış.</td></tr>
+  <tr><td><b>47</b></td><td>Bilinmeyen IOA</td><td>Böyle bir nokta yok; sinyal listesini kontrol edin.</td></tr>
+</table>
+<div class="note"><b>P/N ve T bitleri</b>COT baytının bit 6’sı (<b>P/N</b>) 1 ise onay <b>negatiftir</b>: komut reddedildi. Bit 7 (<b>T</b>) 1 ise mesaj <b>test</b> amaçlıdır ve sahada uygulanmamalıdır.</div>
+</section>
+
+<!-- ============================================================ 12 -->
+<section class="g" id="g-gi" style="--hc:var(--s2)">
+<h2><span class="n">12</span>Genel sorgu (GI): "Durum nedir?"</h2>
+<p class="lead">Bağlantı yeni kurulduğunda Master sahadaki durumu bilmez. Genel sorgu ile Slave’den tüm noktaların güncel halini ister.</p>
+<div class="metaphor"><span class="ic">📋</span><div><b class="t">Benzetme: vardiya devri</b><p>Yeni gelen operatör "Neler oluyor?" diye sorar. Önceki vardiya bütün tabloyu baştan anlatır: hangi kesici açık, hangi alarm var. Bundan sonra yalnızca <b>değişiklikler</b> bildirilir (spontan).</p></div></div>
+<ol class="steps">
+  <li>Master → <code>C_IC_NA_1</code>, COT 6, IOA 0, <b>QOI = 20</b> (istasyonun tamamı)</li>
+  <li>Slave → aynı mesaj, COT 7 (onay)</li>
+  <li>Slave → tüm noktalar, <b>COT 20</b>, çoğunlukla zaman etiketsiz tiplerle (1, 3, 13…)</li>
+  <li>Slave → <code>C_IC_NA_1</code>, COT 10 (bitti)</li>
+</ol>
+<div class="note good"><b>Ne zaman tekrar yapılır?</b>Her yeniden bağlantıdan sonra mutlaka. Bazı merkezler ayrıca 15-60 dakikada bir periyodik GI yapar. Bu yazılımda <b>Ayarlar → Haberleşme sağlığı → Periyodik genel sorgu</b> ile ayarlanır.</div>
+<p><b>Sayaç sorgusu</b> (<code>C_CI_NA_1</code>, QCC=5) enerji sayaçları için aynı mantıkla çalışır. Sayaçlar genellikle saat başı "dondurulur" ve okunur.</p>
+</section>
+
+<!-- ============================================================ 13 -->
+<section class="g" id="g-komut" style="--hc:var(--s8)">
+<h2><span class="n">13</span>Komutlar: doğrudan ve seç-uygula (SBO)</h2>
+<p class="lead">Bir kesiciyi uzaktan açmak ciddi bir iştir. 104 bunun için iki yöntem sunar.</p>
+<div class="two">
+  <div class="card" style="--cc:var(--s4)"><h4><span class="e">⚡</span>Doğrudan komut (Direct Execute)</h4><p>Tek mesaj: "Kesiciyi aç". Hızlıdır, ama hat üzerinde bozulan tek bir mesaj yanlış bir işleme yol açabilir. Kritik olmayan komutlarda kullanılır.</p></div>
+  <div class="card" style="--cc:var(--s3)"><h4><span class="e">🔐</span>Seç-uygula (Select Before Operate)</h4><p>Önce <b>seç</b>: "Q1’i açmaya hazırlan". Slave hazır olduğunu teyit eder. Ardından <b>uygula</b>: "Şimdi aç". Kesici ve ayırıcılarda standart yöntemdir.</p></div>
+</div>
+<div class="metaphor"><span class="ic">🏦</span><div><b class="t">Benzetme: banka havalesi</b><p>SBO, havale ekranındaki "Alıcı: Ahmet Y., Tutar: 1.000 TL. <b>Onaylıyor musunuz?</b>" adımıdır. Seçim yanlış noktaya gittiyse uygulama yapılmadan vazgeçilebilir. Seçim birkaç saniye içinde uygulanmazsa kendiliğinden düşer.</p></div></div>
+<figure>
+<svg viewBox="0 0 900 330" role="img" aria-label="SBO sıra diyagramı">
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="context-stroke"/></marker></defs>
+  <text x="160" y="24" text-anchor="middle" font-weight="700">Master</text><text x="740" y="24" text-anchor="middle" font-weight="700">Slave</text>
+  <path d="M160 34 V320 M740 34 V320" stroke="var(--line2)" stroke-width="2" stroke-dasharray="4 5"/>
+  <g font-size="13">
+    <path d="M160 60 H735" stroke="var(--s4)" stroke-width="2.4" marker-end="url(#a3)"/><text x="450" y="54" text-anchor="middle">① C_DC_NA_1 · KAPA · <tspan font-weight="700">S/E = 1 (SEÇ)</tspan> · COT 6</text>
+    <path d="M740 100 H165" stroke="var(--s4)" stroke-width="2.4" marker-end="url(#a3)"/><text x="450" y="94" text-anchor="middle">② COT 7, seçim onaylandı (P/N=1 olsaydı: reddedildi)</text>
+    <path d="M160 150 H735" stroke="var(--s8)" stroke-width="2.4" marker-end="url(#a3)"/><text x="450" y="144" text-anchor="middle">③ C_DC_NA_1 · KAPA · <tspan font-weight="700">S/E = 0 (UYGULA)</tspan> · COT 6</text>
+    <path d="M740 190 H165" stroke="var(--s8)" stroke-width="2.4" marker-end="url(#a3)"/><text x="450" y="184" text-anchor="middle">④ COT 7, uygulama onaylandı · röle çıkışı veriliyor</text>
+    <path d="M740 240 H165" stroke="var(--s5)" stroke-width="2.4" marker-end="url(#a3)"/><text x="450" y="234" text-anchor="middle">⑤ M_DP_TB_1 · Q1 = KAPALI · COT 11 (uzak komut sonucu)</text>
+    <path d="M740 285 H165" stroke="var(--s3)" stroke-width="2.4" marker-end="url(#a3)"/><text x="450" y="279" text-anchor="middle">⑥ C_DC_NA_1 · COT 10 (aktivasyon sonu) ✓</text>
+  </g>
+</svg>
+<figcaption>Bu yazılımın <b>Komut gönder</b> sayfasındaki kayıt tablosu bu adımları "Seçildi → Onaylandı → Tamamlandı" olarak gösterir ve her adımın yanıt süresini ms cinsinden verir.</figcaption>
+</figure>
+<h3>Komut baytı (DCO) bit bit</h3>
+<div class="bits">
+  <span class="h">bit 7</span><span class="h">bit 6</span><span class="h">bit 5</span><span class="h">bit 4</span><span class="h">bit 3</span><span class="h">bit 2</span><span class="h">bit 1</span><span class="h">bit 0</span>
+  <span class="b x" style="--bc:var(--s8)">S/E<small>1 = seç</small></span>
+  <span class="b x span5" style="--bc:var(--s4)">QU: darbe türü<small>0 tanımsız · 1 kısa · 2 uzun · 3 sürekli</small></span>
+  <span class="b x span2" style="--bc:var(--s1)">DCS<small>01 = AÇ · 10 = KAPA</small></span>
+</div>
+<p>Örnek: <code>82</code> = 1000 0010 → seç + KAPA. <code>02</code> = 0000 0010 → uygula + KAPA.</p>
+<div class="note bad"><b>Komut neden reddedilir?</b>Saha "yerel" konumdadır (uzak kumanda kapalı), kilitleme şartı sağlanmamıştır (ayırıcı açıkken kesici kapatılamaz), IOA yanlıştır (COT 47) ya da seçim zaman aşımına uğramıştır. Negatif onayda COT’un P/N biti 1 gelir.</div>
+</section>
+
+<!-- ============================================================ 14 -->
+<section class="g" id="g-cp56" style="--hc:var(--s5)">
+<h2><span class="n">14</span>CP56Time2a: 7 baytta zaman</h2>
+<p class="lead">"Kesici açıldı" bilgisi tek başına yetmez; <b>ne zaman</b> açıldığı da önemlidir. Bir arızada olayları milisaniye sırasıyla dizmek (olay sırası kaydı, SOE) ancak doğru zaman etiketiyle mümkündür. 104 bunun için 7 baytlık <b>CP56Time2a</b> biçimini kullanır (56 bit).</p>
+<div class="metaphor"><span class="ic">📮</span><div><b class="t">Benzetme: posta damgası</b><p>Mektubun ulaştığı an değil, <b>olayın sahada gerçekleştiği an</b> damgalanır. Ağ 3 saniye gecikse bile damga doğru kalır. Bu yüzden arıza analizinde varış saatine değil zaman etiketine bakılır.</p></div></div>
+<h3>Baytların yapısı</h3>
+<div class="bytes">
+  <span data-g="time" class="w2">F3 69<small>milisaniye (0-59999)</small></span>
+  <span data-g="time">23<small>dakika + IV</small></span>
+  <span data-g="time">0E<small>saat + SU</small></span>
+  <span data-g="time">70<small>gün + hafta günü</small></span>
+  <span data-g="time">0C<small>ay</small></span>
+  <span data-g="time">1A<small>yıl (00-99)</small></span>
+</div>
+<p>Bu baytlar = <b>16 Aralık 2026, Çarşamba, 14:35:27.123</b>. Adım adım:</p>
+<table class="t">
+  <tr><th>Bayt</th><th>Bitler</th><th>Hesap</th><th>Sonuç</th></tr>
+  <tr><td><code>F3 69</code></td><td>16 bit, LE</td><td>0x69F3 = 27123 ms → 27 s + 123 ms</td><td><b>27,123 s</b></td></tr>
+  <tr><td><code>23</code></td><td>bit 0-5 dakika, bit 7 IV</td><td>0x23 = 0010 0011 → 35, IV = 0</td><td><b>35. dakika</b>, zaman geçerli</td></tr>
+  <tr><td><code>0E</code></td><td>bit 0-4 saat, bit 7 SU</td><td>0x0E = 14, SU = 0</td><td><b>14</b>, yaz saati değil</td></tr>
+  <tr><td><code>70</code></td><td>bit 0-4 gün, bit 5-7 hafta günü</td><td>0111 0000 → gün = 1 0000 = 16, hafta günü = 011 = 3</td><td><b>16</b>, Çarşamba (1 = Pazartesi)</td></tr>
+  <tr><td><code>0C</code></td><td>bit 0-3 ay</td><td>12</td><td><b>Aralık</b></td></tr>
+  <tr><td><code>1A</code></td><td>bit 0-6 yıl</td><td>0x1A = 26</td><td><b>2026</b></td></tr>
+</table>
+<div class="bits">
+  <span class="h">bit 7</span><span class="h">bit 6</span><span class="h">bit 5</span><span class="h">bit 4</span><span class="h">bit 3</span><span class="h">bit 2</span><span class="h">bit 1</span><span class="h">bit 0</span>
+  <span class="b x" style="--bc:var(--bad)">IV<small>geçersiz</small></span><span class="b">RES<small>yedek</small></span><span class="b x span6" style="--bc:var(--s5)">dakika<small>0-59</small></span>
+  <span class="b x" style="--bc:var(--s4)">SU<small>yaz saati</small></span><span class="b span2">RES<small>yedek</small></span><span class="b x span5" style="--bc:var(--s5)">saat<small>0-23</small></span>
+  <span class="b x span3" style="--bc:var(--s7)">hafta günü<small>1-7, 0 = yok</small></span><span class="b x span5" style="--bc:var(--s5)">ayın günü<small>1-31</small></span>
+</div>
+<div class="note warn"><b>Yerel saat mi, UTC mi?</b>Standart bunu sabitlemez; proje sözleşmesinde belirtilir. Türkiye’de çoğu sistem <b>yerel saat</b> (GMT+3) kullanır. Türkiye 2016’dan beri yaz saati uygulamadığı için SU biti genelde 0’dır. Merkez UTC, saha yerel saat kullanırsa olaylar ekranda tam <b>3 saat kaymış</b> görünür.</div>
+<div class="note bad"><b>IV biti</b>Zaman etiketindeki IV = 1, cihazın saatinin henüz senkronize edilmediği (örneğin yeniden başlatmadan sonra) anlamına gelir. Bu etiketlerle SOE analizi yapılmamalıdır.</div>
+<div class="tool" id="tool-cp56"><div class="tt">CP56Time2a hesaplayıcı</div>
+  <div class="row">
+    <label>Tarih ve saat<input id="tc-dt" type="datetime-local" step="0.001"></label>
+    <label style="flex-direction:row;align-items:center;gap:6px;padding-bottom:8px"><input type="checkbox" id="tc-su"> SU (yaz saati)</label>
+    <label style="flex-direction:row;align-items:center;gap:6px;padding-bottom:8px"><input type="checkbox" id="tc-iv"> IV (geçersiz)</label>
+    <button type="button" id="tc-now">Şimdi</button>
+  </div>
+  <div class="out" id="tc-enc"></div>
+  <div class="row" style="margin-top:12px"><label>Ya da 7 bayt girin<input id="tc-hex" value="F3 69 23 0E 70 0C 1A" style="width:260px"></label><button type="button" id="tc-dec">Çöz</button></div>
+  <div class="out" id="tc-out"></div>
+</div>
+</section>
+
+<!-- ============================================================ 15 -->
+<section class="g" id="g-saat" style="--hc:var(--s4)">
+<h2><span class="n">15</span>Saat senkronizasyonu</h2>
+<p class="lead">Zaman etiketi, ancak cihazın saati doğruysa işe yarar. Kuvars saatler günde birkaç saniye kayar; bu yüzden düzenli olarak düzeltilmeleri gerekir.</p>
+<div class="metaphor"><span class="ic">⌚</span><div><b class="t">Benzetme</b><p>Herkesin saati farklıysa "kesici 14:35:27’de açıldı, koruma 14:35:26’da trip verdi" cümlesi anlamsızdır: hangisi önce oldu? Senkronizasyon, tüm saatleri aynı ana ayarlamaktır.</p></div></div>
+<div class="cards">
+  <div class="card" style="--cc:var(--s4)"><h4><span class="e">📡</span>104 ile (C_CS_NA_1)</h4><p>Master, CP56 biçiminde saatini gönderir (COT 6). Slave saatini ayarlar ve COT 7 ile onaylar. Ağ gecikmesi hesaba katılmaz, doğruluk genellikle ±10-100 ms civarındadır.</p></div>
+  <div class="card" style="--cc:var(--s3)"><h4><span class="e">🌐</span>NTP / SNTP</h4><p>Ağ üzerinden zaman sunucusu. 1-10 ms doğruluk. Modern RTU’larda tercih edilir; 104 senkronizasyonu yedek olarak kalır.</p></div>
+  <div class="card" style="--cc:var(--s7)"><h4><span class="e">🛰</span>GPS / IRIG-B / PTP</h4><p>Mikrosaniye seviyesi. Koruma ve PMU uygulamalarında kullanılır.</p></div>
+</div>
+<div class="bytes">
+  <span data-g="apci">68</span><span data-g="apci">14</span><span data-g="apci" class="w4">00 00 00 00</span>
+  <span data-g="head">67<small>tip 103</small></span><span data-g="head">01</span><span data-g="head">06<small>COT 6</small></span><span data-g="head">00</span><span data-g="head" class="w2">01 00</span>
+  <span data-g="ioa" class="w3">00 00 00<small>IOA her zaman 0</small></span>
+  <span data-g="time" class="w4">F3 69 23 0E 70 0C 1A<small>gönderilen saat</small></span>
+</div>
+<div class="note good"><b>Bu yazılımda</b><b>Ayarlar → Saat dilimi</b> ile GMT ofsetini seçin (ör. GMT+3). Komut gönder sayfasındaki saat senkronizasyonu butonu ve periyodik senkronizasyon bu ofseti kullanır. Gönderilen saat komut kaydında "(GMT+3)" etiketiyle görünür.</div>
+</section>
+
+<!-- ============================================================ 16 -->
+<section class="g" id="g-iletim" style="--hc:var(--s6)">
+<h2><span class="n">16</span>Veri ne zaman gönderilir? Ölü bant, periyodik, spontan</h2>
+<p class="lead">Bir RTU her ölçümü her milisaniye gönderseydi hat tıkanırdı. Bu nedenle her nokta için bir <b>gönderim kuralı</b> tanımlanır.</p>
+<div class="cards">
+  <div class="card" style="--cc:var(--s6)"><h4>Spontan + ölü bant</h4><p>Değer, son gönderilenden <b>ölü bant kadar</b> farklılaşınca gönderilir. Örnek: ölü bant 0,5 kV ise 154,0 → 154,5 kV gönderilir, 154,0 → 154,3 kV gönderilmez.</p></div>
+  <div class="card" style="--cc:var(--s1)"><h4>Periyodik (COT 1)</h4><p>Değişse de değişmese de her X saniyede bir gönderilir. Trend grafikleri ve "hâlâ yaşıyor mu" kontrolü için kullanılır.</p></div>
+  <div class="card" style="--cc:var(--s7)"><h4>Arka plan (COT 2)</h4><p>Çok yavaş, düşük öncelikli tazeleme. Kaçırılmış bir değişikliği zamanla düzeltir.</p></div>
+  <div class="card" style="--cc:var(--s4)"><h4>Yalnız GI</h4><p>Nadiren değişen ayar ve bilgi noktaları; yalnız sorulunca gönderilir.</p></div>
+</div>
+<div class="note good"><b>Bu yazılımda</b><b>Slave</b> sayfasında her nokta için bu dört moddan biri seçilebilir; periyot ve ölü bant değerleri girilebilir.</div>
+</section>
+
+<!-- ============================================================ 17 -->
+<section class="g" id="g-cozucu" style="--hc:var(--s3)">
+<h2><span class="n">17</span>Canlı çerçeve çözücü</h2>
+<p class="lead">Bir hex dizisi yapıştırın, her baytın ne anlama geldiğini görün. Wireshark’tan, bir log dosyasından ya da bu yazılımın Çerçeve kaydı sayfasından kopyalayabilirsiniz.</p>
+<div class="tool" id="tool-dec"><div class="tt">Çerçeve çözücü</div>
+  <div class="row" style="margin-bottom:8px">
+    <button type="button" class="small" data-ex="68 04 07 00 00 00">STARTDT act</button>
+    <button type="button" class="small" data-ex="68 0E 00 00 00 00 64 01 06 00 01 00 00 00 00 14">Genel sorgu</button>
+    <button type="button" class="small" data-ex="68 12 00 00 00 00 0D 01 03 00 01 00 02 01 0A 00 80 66 43 00">Float ölçüm</button>
+    <button type="button" class="small" data-ex="68 15 04 00 02 00 1F 01 03 00 01 00 05 01 0A 02 F3 69 23 0E 70 0C 1A">Çift nokta + zaman</button>
+    <button type="button" class="small" data-ex="68 0E 02 00 02 00 2D 01 06 00 01 00 E8 03 00 81">SBO seçimi</button>
+    <button type="button" class="small" data-ex="68 04 01 00 0A 00">S çerçevesi</button>
+  </div>
+  <div class="row"><input id="td-hex" style="flex:1;min-width:300px" value="68 15 04 00 02 00 1F 01 03 00 01 00 05 01 0A 02 F3 69 23 0E 70 0C 1A"><button type="button" class="primary" id="td-go">Çöz</button></div>
+  <div class="out" id="td-out"></div>
+</div>
+</section>
+
+<!-- ============================================================ 18 -->
+<section class="g" id="g-sorun" style="--hc:var(--bad)">
+<h2><span class="n">18</span>Sorun giderme: belirti → neden → çözüm</h2>
+<p class="lead">Sahada en sık karşılaşılan durumlar ve bu yazılımla nasıl teşhis edileceği.</p>
+<div class="trouble">
+  <div><div class="sy">Bağlantı hiç kurulmuyor</div><div>Önce üst çubuktaki <b>Ping</b> ile IP’ye erişimi, ardından <b>Port testi</b> ile 2404’ün açık olduğunu deneyin. Ping var ama port kapalıysa güvenlik duvarı, yanlış port ya da RTU’daki "izinli IP" listesi sebep olabilir.</div></div>
+  <div><div class="sy">TCP bağlı ama veri yok</div><div>STARTDT gönderildi mi, STARTDT con geldi mi? Çerçeve kaydında bakın. Başka bir Master aktif olabilir (yedeklilik). Ardından GI gönderin.</div></div>
+  <div><div class="sy">Bağlantı 15 saniyede bir kopuyor</div><div>t1 zaman aşımı: karşı taraf onay göndermiyor. Nedeni k/w uyumsuzluğu ya da yavaş hat olabilir. Sağlık panelindeki "t1 zaman aşımı" sayacına bakın; t1’i büyütün veya w’yu küçültün.</div></div>
+  <div><div class="sy">"Sıra hatası" ile kopma</div><div>Paket kaybı ya da hatalı bir Slave yazılımı. Aynı IP’ye iki farklı istemcinin bağlanmaya çalışması da benzer sonuç verir.</div></div>
+  <div><div class="sy">Değerler gri / geçersiz</div><div>Kalite bitlerine bakın: IV mi NT mi? IV genellikle ölçüm devresi veya alt cihaz haberleşmesindeki sorundur; protokolün kendisi sağlamdır.</div></div>
+  <div><div class="sy">Olaylar 3 saat kaymış</div><div>UTC ile yerel saat karışmış. Slave’in zaman etiketi ayarına ve buradaki GMT ofsetine bakın.</div></div>
+  <div><div class="sy">Komut reddediliyor (COT 7, P/N=1)</div><div>Uzak/yerel anahtarı, kilitleme koşulları ve SBO seçim zaman aşımını kontrol edin. COT 47 geldiyse IOA yanlıştır.</div></div>
+  <div><div class="sy">Çerçeveler "bozuk" görünüyor</div><div>COT, CA, IOA uzunlukları iki tarafta farklı (örneğin karşı taraf 1 baytlık COT kullanıyor). Ham hex’i yukarıdaki çözücüye yapıştırıp baytları sayın.</div></div>
+  <div><div class="sy">Ölçüm 10 / 100 kat yanlış</div><div>Ölçekli tipte (11/35) bölen ya da normalize tipte çarpan uyuşmuyor. Sinyal listesine bakın veya float tipe geçin.</div></div>
+</div>
+</section>
+
+<!-- ============================================================ 19 -->
+<section class="g" id="g-uygula" style="--hc:var(--accent)">
+<h2><span class="n">19</span>Bu yazılımla adım adım ilk test</h2>
+<p class="lead">Elinizde bir RTU olmasa bile her şeyi tek bilgisayarda deneyebilirsiniz: yerleşik Slave simülatörü karşı tarafı oynar.</p>
+<ol class="steps">
+  <li><b>Slave</b> sayfası → dinleme adresi <code>127.0.0.1</code>, port <code>2404</code> → <b>Başlat</b>. Demo noktalar hazır gelir.</li>
+  <li>Üst çubukta hedef IP <code>127.0.0.1</code>, port <code>2404</code> → <b>Bağlan</b>. Animasyon yeşile döner, veri akar.</li>
+  <li><b>Çerçeve kaydı</b>: STARTDT, GI ve gelen noktaları satır satır izleyin. Bir satıra tıklayıp hex dökümünü görün.</li>
+  <li><b>Statik</b>: tüm noktaların son değeri, kaç kez geldiği, son gelme aralığı. IOA’yı x.y.z gösterime alın, noktalara ad verin.</li>
+  <li><b>Komut gönder</b>: SBO ile çift komut gönderin. Kayıtta Seçildi → Onaylandı → Tamamlandı adımlarını ve süreleri izleyin.</li>
+  <li><b>Dashboard</b>: Tasarım modunda lamba, değer kutusu ve grafik ekleyin; sürükleyip hizalayın. Grafikte "● Kayıt" ile belirli bir süre veri toplayın ve CSV’ye aktarın.</li>
+  <li><b>Ayarlar</b>: periyodik TESTFR açın, sağlık panelinde yanıt süresini izleyin. Slave’i durdurup otomatik yeniden bağlanmayı gözlemleyin.</li>
+</ol>
+</section>
+
+<!-- ============================================================ 20 -->
+<section class="g" id="g-sozluk" style="--hc:var(--text3)">
+<h2><span class="n">20</span>Sözlük</h2>
+<div class="glossary">
+  <div><b>APDU</b>Bir 104 çerçevesinin tamamı (APCI + ASDU).</div>
+  <div><b>APCI</b>104’ün 6 baytlık zarfı: başlangıç, uzunluk, kontrol alanları.</div>
+  <div><b>ASDU</b>Uygulama verisi: tip, neden, adres ve değerler.</div>
+  <div><b>CA</b>Ortak adres; istasyon numarası (2 bayt).</div>
+  <div><b>IOA</b>Bilgi nesnesi adresi; sinyal numarası (3 bayt).</div>
+  <div><b>COT</b>İletim nedeni: spontan, GI, aktivasyon…</div>
+  <div><b>GI</b>Genel sorgu; tüm noktaların güncel durumunu isteme.</div>
+  <div><b>SBO</b>Seç-uygula; iki aşamalı güvenli komut.</div>
+  <div><b>QDS</b>Kalite tanımlayıcı: IV, NT, SB, BL, OV.</div>
+  <div><b>CP56Time2a</b>7 baytlık zaman etiketi (ms çözünürlük).</div>
+  <div><b>STARTDT</b>Veri aktarımını başlatma U çerçevesi.</div>
+  <div><b>TESTFR</b>Bağlantı canlılık testi U çerçevesi.</div>
+  <div><b>k / w</b>Onaysız gönderim ve onay sıklığı sınırları.</div>
+  <div><b>t1</b>Onay bekleme süresi; dolarsa bağlantı kesilir.</div>
+  <div><b>RTU</b>Remote Terminal Unit; saha uzak uç birimi.</div>
+  <div><b>SCADA</b>Supervisory Control and Data Acquisition; merkez yazılımı.</div>
+  <div><b>SOE</b>Sequence of Events; ms hassasiyetli olay sırası kaydı.</div>
+  <div><b>Ölü bant</b>Spontan gönderim için gereken en küçük değişim.</div>
+  <div><b>LE</b>Little-endian; önce düşük bayt yazılır.</div>
+  <div><b>P/N</b>COT içindeki negatif onay biti.</div>
+</div>
+<div class="note" style="margin-top:20px"><b>Kaynaklar</b>IEC 60870-5-104 ve IEC 60870-5-101 standartları. Gerçek projelerde her zaman cihaz üreticisinin <b>uyumluluk tablosu</b> (interoperability list) ve projenin <b>sinyal listesi</b> esas alınır.</div>
+</section>

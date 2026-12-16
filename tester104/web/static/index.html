@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>104 Tester</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#ayarlar" title="104 Tester">
+    <img src="/static/logo.svg" alt="" width="36" height="36">
+    <span class="bt"><b>104 Tester</b><small>IEC 60870-5-104</small></span>
+  </a>
+
+  <form class="conn" id="conn-form" autocomplete="off">
+    <label class="fld"><span>Hedef IP</span><input id="top-host" name="host" value="127.0.0.1" required spellcheck="false"></label>
+    <label class="fld port"><span>Port</span><input id="top-port" name="port" type="number" min="1" max="65535" value="2404" required></label>
+    <button type="submit" class="primary" id="btn-connect">Bağlan</button>
+    <button type="button" id="btn-ping" title="Hedef IP'ye ping at">Ping</button>
+    <button type="button" id="btn-port" title="Hedef portun açık olup olmadığını dene">Port testi</button>
+  </form>
+
+  <div class="linkviz" id="linkviz" data-state="disconnected" title="Bağlantı durumu">
+    <div class="node m" title="Master (bu bilgisayar)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+    </div>
+    <div class="wire" id="wire"><i class="flow"></i></div>
+    <div class="node s" title="RTU / Slave">
+      <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 6h6M9 10h6"/><circle cx="9" cy="16" r="1.3"/><circle cx="15" cy="16" r="1.3"/></svg>
+    </div>
+    <div class="lv-text"><b id="lv-state">Bağlı değil</b><span class="lv-ip" id="lv-ip">—</span><small id="lv-sub"></small></div>
+  </div>
+
+  <div class="status">
+    <span class="pill" id="pill-health" title="Haberleşme sağlığı">Sağlık: —</span>
+    <span class="pill" id="pill-slave" title="Slave durumu">Slave: —</span>
+    <span class="dot" id="ws-dot" title="Arayüz bağlantısı (WebSocket)"></span>
+    <button type="button" class="icon" id="btn-theme" title="Tema değiştir">◐</button>
+  </div>
+</header>
+
+<nav class="sidenav" id="sidenav">
+  <a href="#ayarlar" data-page="ayarlar"><span class="ic">⚙</span><span>Ayarlar</span></a>
+  <a href="#kayit" data-page="kayit"><span class="ic">☰</span><span>Çerçeve kaydı</span></a>
+  <a href="#statik" data-page="statik"><span class="ic">▦</span><span>Statik</span></a>
+  <a href="#komut" data-page="komut"><span class="ic">⏻</span><span>Komut gönder</span></a>
+  <a href="#dashboard" data-page="dashboard"><span class="ic">◔</span><span>Dashboard</span></a>
+  <a href="#slave" data-page="slave"><span class="ic">⇄</span><span>Slave</span></a>
+  <a href="#bilgi" data-page="bilgi"><span class="ic">ℹ</span><span>104 Bilgi</span></a>
+  <div class="navfoot" id="ver"></div>
+</nav>
+
+<main id="main">
+
+<!-- ======================================================= AYARLAR -->
+<section class="page" id="page-ayarlar">
+  <div class="pagehead"><h1>Ayarlar</h1><p>Master bağlantı ayarları, haberleşme sağlığı ve görünüm. Değişiklikler sunucuda saklanır.</p>
+    <div class="grow"></div>
+    <button type="button" class="primary" id="set-save">Kaydet ve uygula</button>
+  </div>
+  <div class="cols2">
+    <form id="settings" class="stack" autocomplete="off">
+      <div class="card">
+        <h2>Hedef cihaz</h2>
+        <div class="grid g3">
+          <label>Hedef IP<input name="host" required spellcheck="false"></label>
+          <label>Port<input name="port" type="number" min="1" max="65535" required></label>
+          <label>Ortak adres (CA)<input name="ca" type="number" min="0" max="65535" required>
+            <small>ASDU adresi; çoğu RTU'da 1</small></label>
+        </div>
+        <div class="checks">
+          <label class="chk"><input type="checkbox" name="auto_startdt"> Bağlanınca STARTDT gönder</label>
+          <label class="chk"><input type="checkbox" name="auto_gi"> Veri aktarımı başlayınca genel sorgu (GI)</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>APCI parametreleri</h2>
+        <div class="grid g3">
+          <label>k<input name="k" type="number" min="1" max="32767"><small>Onaysız gönderilebilecek en fazla I-çerçevesi</small></label>
+          <label>w<input name="w" type="number" min="1" max="32767"><small>En geç kaç I-çerçevesinde bir S onayı</small></label>
+          <label>t0 (s)<input name="t0" type="number" step="0.1" min="0.1"><small>TCP bağlantı kurma zaman aşımı</small></label>
+          <label>t1 (s)<input name="t1" type="number" step="0.1" min="0.1"><small>Gönderilen çerçeve için onay bekleme</small></label>
+          <label>t2 (s)<input name="t2" type="number" step="0.1" min="0.1"><small>Alınanları onaylama süresi (t2 &lt; t1)</small></label>
+          <label>t3 (s)<input name="t3" type="number" step="0.1" min="0.1"><small>Boşta kalınca TESTFR gönderme</small></label>
+        </div>
+        <p class="note">APCI değişiklikleri bir sonraki bağlantıda geçerli olur.</p>
+      </div>
+
+      <div class="card">
+        <h2>Haberleşme sağlığı</h2>
+        <div class="checks"><label class="chk"><input type="checkbox" name="auto_reconnect"> Bağlantı koparsa otomatik yeniden bağlan</label></div>
+        <div class="grid g3">
+          <label>Yeniden bağlanma aralığı (s)<input name="reconnect_interval" type="number" step="0.5" min="1"></label>
+          <label>En fazla deneme<input name="reconnect_max" type="number" min="0"><small>0 = sınırsız</small></label>
+          <label>Komut onay zaman aşımı (s)<input name="cmd_timeout" type="number" step="0.5" min="0.5"><small>Bu sürede onay gelmezse kayıtta "zaman aşımı"</small></label>
+          <label>Periyodik GI (s)<input name="gi_interval" type="number" min="0"><small>0 = kapalı</small></label>
+          <label>Periyodik sayaç sorgusu (s)<input name="ci_interval" type="number" min="0"><small>0 = kapalı</small></label>
+          <label>Periyodik saat senk. (s)<input name="clock_interval" type="number" min="0"><small>0 = kapalı</small></label>
+          <label>Periyodik TESTFR (s)<input name="testfr_interval" type="number" min="0"><small>Gidiş-dönüş süresini ölçer; 0 = yalnızca t3</small></label>
+          <label>Veri bayatlama (s)<input name="stale_timeout" type="number" min="0"><small>Bu süre veri gelmezse uyarı; 0 = kapalı</small></label>
+          <label>TESTFR uyarı eşiği (ms)<input name="rtt_warn_ms" type="number" min="0"><small>Yanıt bundan yavaşsa uyarı</small></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Zaman senkronizasyonu</h2>
+        <div class="grid g3">
+          <label>Saat dilimi<select name="tz_offset" id="tz-select"></select>
+            <small>C_CS_NA_1 ile gönderilen saat = UTC + ofset</small></label>
+          <div class="span2 tzprev">Şimdi gönderilecek saat <b id="tz-preview">—</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Görünüm</h2>
+        <div class="grid g3">
+          <div><div class="lbl">Tema</div><div class="seg" id="theme-seg">
+            <button type="button" data-theme-set="dark">Koyu tema</button>
+            <button type="button" data-theme-set="light">Açık tema</button>
+          </div></div>
+          <label class="span2">IOA gösterimi<select name="ioa_format">
+            <option value="plain">Düz sayı (ör. 655617)</option>
+            <option value="struct">3 bayt x.y.z (ör. 10.1.1 = istasyon.cihaz.veri)</option></select>
+            <small>IOA alanlarına her iki yazım da girilebilir: 655617 ya da 10.1.1</small></label>
+        </div>
+      </div>
+    </form>
+
+    <div class="stack">
+      <div class="card">
+        <h2>Canlı haberleşme sağlığı</h2>
+        <div class="health" id="health-box"></div>
+      </div>
+      <div class="card">
+        <h2>Ağ testi</h2>
+        <div class="row">
+          <button type="button" id="net-ping">Ping</button>
+          <button type="button" id="net-port">Port testi</button>
+          <span class="muted">Hedef: <b id="net-target">—</b></span>
+        </div>
+        <pre class="netout" id="net-out">Henüz test yapılmadı.</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= ÇERÇEVE KAYDI -->
+<section class="page wide" id="page-kayit">
+  <div class="pagehead"><h1>Çerçeve kaydı</h1>
+    <div class="toolbar">
+      <select id="fr-source" title="Kaynak"><option value="">Tüm kaynaklar</option><option value="master">Master</option><option value="slave">Slave</option></select>
+      <select id="fr-dir" title="Yön"><option value="">Her iki yön</option><option value="rx">← Gelen</option><option value="tx">→ Giden</option></select>
+      <label class="chk"><input type="checkbox" id="fr-i" checked> I</label>
+      <label class="chk"><input type="checkbox" id="fr-s" checked> S</label>
+      <label class="chk"><input type="checkbox" id="fr-u" checked> U</label>
+      <label class="chk"><input type="checkbox" id="fr-log" checked> Olaylar</label>
+      <label class="chk"><input type="checkbox" id="fr-hex"> Hex</label>
+      <input id="fr-search" placeholder="Ara: tip, IOA, değer, hex…" type="search">
+      <button type="button" id="fr-pause">Duraklat</button>
+      <button type="button" id="fr-export">CSV</button>
+      <button type="button" id="fr-clear" class="danger">Temizle</button>
+      <span class="muted"><b id="fr-count">0</b> kayıt</span>
+    </div>
+  </div>
+  <div class="tablewrap" id="fr-wrap">
+    <table class="data frames" id="fr-table">
+      <thead><tr>
+        <th title="Sıra numarası">#</th>
+        <th title="Bilgisayar saati">Zaman</th>
+        <th title="Çerçeveyi gönderen/alan taraf">Kaynak</th>
+        <th title="→ giden, ← gelen">Yön</th>
+        <th title="I: veri, S: onay, U: kontrol">Çerçeve</th>
+        <th title="Sıra numaraları ya da U fonksiyonu">APCI</th>
+        <th title="ASDU tip tanımlayıcısı">Tip</th>
+        <th title="Tipin anlamı">Açıklama</th>
+        <th title="İletim nedeni (Cause of Transmission)">COT</th>
+        <th title="Ortak adres">CA</th>
+        <th title="Bilgi nesnesi adresi">IOA</th>
+        <th title="Statik sayfasında verilen ad">Nokta adı</th>
+        <th>Değer</th>
+        <th title="IV: geçersiz, NT: güncel değil, SB: yerine konmuş, BL: bloke, OV: taşma">Kalite</th>
+        <th title="CP56Time2a zaman etiketi">Zaman etiketi</th>
+        <th class="hexcol">Hex</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="drawer hidden" id="fr-detail"></div>
+</section>
+
+<!-- ======================================================= STATİK -->
+<section class="page wide" id="page-statik">
+  <div class="pagehead"><h1>Statik</h1>
+    <div class="toolbar">
+      <button type="button" class="primary" data-sys="gi">Genel sorgu (GI)</button>
+      <button type="button" data-sys="ci">Sayaç sorgusu</button>
+      <input id="pt-search" type="search" placeholder="Ara: IOA, ad, tip, değer…">
+      <select id="pt-cat"><option value="">Tüm tipler</option></select>
+      <span class="seg small" id="pt-fmt" title="IOA gösterimi"><button type="button" data-fmt="plain">IOA düz</button><button type="button" data-fmt="struct">x.y.z</button></span>
+      <select id="pt-group" title="Gruplama"><option value="0">Gruplama yok</option><option value="1">1. bayta göre (istasyon)</option><option value="2">İlk iki bayta göre (cihaz)</option></select>
+      <button type="button" id="pt-clear" class="danger">Listeyi temizle</button>
+      <span class="muted"><b id="pt-count">0</b> nokta · <b id="pt-total">0</b> güncelleme</span>
+    </div>
+  </div>
+  <div class="tablewrap">
+    <table class="data points" id="pt-table">
+      <thead><tr>
+        <th data-sort="ca">CA</th><th data-sort="ioa">IOA</th><th data-sort="name">Ad</th>
+        <th data-sort="type">Tip</th><th>Açıklama</th><th data-sort="text">Değer</th>
+        <th data-sort="quality_text">Kalite</th><th data-sort="cot">COT</th><th>Zaman etiketi</th>
+        <th data-sort="count" title="Bu noktanın kaç kez geldiği">Adet</th>
+        <th data-sort="first">İlk geliş</th><th data-sort="updated">Son geliş</th>
+        <th data-sort="interval" title="Son iki geliş arasındaki süre">Son aralık</th><th></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="empty" id="pt-empty">Henüz nokta gelmedi. Bağlanıp genel sorgu (GI) gönderin.</p>
+  </div>
+</section>
+
+<!-- ======================================================= KOMUT -->
+<section class="page wide" id="page-komut">
+  <div class="pagehead"><h1>Komut gönder</h1>
+    <div class="toolbar">
+      <button type="button" class="primary" id="btn-new">＋ Yeni buton</button>
+      <button type="button" id="btn-editmode">Düzenleme modu</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Sistem komutları</h2>
+    <div class="row wrap">
+      <button type="button" data-sys="startdt">STARTDT</button>
+      <button type="button" data-sys="stopdt">STOPDT</button>
+      <button type="button" data-sys="testfr">TESTFR</button>
+      <span class="sep"></span>
+      <button type="button" data-sys="gi">Genel sorgu</button>
+      <button type="button" data-sys="ci">Sayaç sorgusu</button>
+      <button type="button" data-sys="clock" id="sys-clock">Saat senk.</button>
+      <button type="button" data-sys="test">Test komutu</button>
+      <span class="sep"></span>
+      <label class="inl">IOA<input id="sys-read-ioa" value="100" class="w80" placeholder="100 / 0.0.100"></label>
+      <button type="button" data-sys="read">Okuma</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Komut butonları <small class="muted" id="btn-hint"></small></h2>
+    <div class="cmdgrid" id="cmd-grid"></div>
+  </div>
+  <div class="card">
+    <h2>Komut kaydı
+      <span class="grow"></span>
+      <input id="cl-search" type="search" placeholder="Ara…">
+      <button type="button" id="cl-export">CSV</button>
+      <button type="button" id="cl-clear" class="danger">Temizle</button>
+    </h2>
+    <div class="tablewrap short">
+      <table class="data" id="cl-table">
+        <thead><tr><th>#</th><th>Gönderim</th><th>Buton</th><th>Tip</th><th>Açıklama</th><th>CA</th><th>IOA</th>
+          <th>Değer</th><th>Mod</th><th>Durum</th><th title="İlk yanıta kadar geçen süre">Yanıt (ms)</th><th>Bitiş</th><th>Ayrıntı</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+  <details class="card">
+    <summary>Gelişmiş: ham çerçeve gönder (hata enjeksiyonu)</summary>
+    <form id="raw-form" class="row">
+      <input name="hex" class="grow mono" placeholder="68 04 43 00 00 00" spellcheck="false">
+      <button type="submit">Gönder</button>
+    </form>
+    <p class="note">Baytlar sıra numaralarına dokunulmadan gönderilir. Yanlış çerçeve bağlantıyı kopartabilir.</p>
+  </details>
+</section>
+
+<!-- ======================================================= DASHBOARD -->
+<section class="page wide" id="page-dashboard">
+  <div class="pagehead"><h1>Dashboard</h1>
+    <div class="dtabs" id="db-tabs"></div>
+    <div class="grow"></div>
+    <button type="button" id="db-edit">✎ Tasarım modu</button>
+  </div>
+  <div class="dtools hidden" id="db-tools">
+    <button type="button" class="primary" id="db-add">＋ Eleman ekle</button>
+    <span class="sep"></span>
+    <label class="chk"><input type="checkbox" id="db-grid"> Izgara</label>
+    <label class="chk"><input type="checkbox" id="db-snap"> Izgaraya yapış</label>
+    <label class="chk"><input type="checkbox" id="db-snapel"> Elemanlara yapış</label>
+    <select id="db-gs" title="Izgara aralığı"><option value="5">5 px</option><option value="10">10 px</option><option value="20">20 px</option><option value="40">40 px</option></select>
+    <span class="sep"></span>
+    <span class="algn" id="db-align"></span>
+    <span class="sep"></span>
+    <button type="button" data-al="props" title="Özellikler (çift tık)">Özellikler</button>
+    <button type="button" data-al="front" title="Öne getir">Öne</button>
+    <button type="button" data-al="back" title="Arkaya gönder">Arkaya</button>
+    <button type="button" data-al="dup" title="Çoğalt (Ctrl+D)">Çoğalt</button>
+    <button type="button" data-al="del" class="danger" title="Sil (Delete)">Sil</button>
+    <span class="muted" id="db-sel"></span>
+  </div>
+  <div class="dwrap" id="db-wrap"><div class="dcanvas" id="dash"></div>
+    <p class="empty" id="db-empty">Bu sayfa boş. <b>✎ Tasarım modu</b> → <b>＋ Eleman ekle</b> ile lamba, değer kutusu, gösterge, grafik, komut butonu ya da başlık ekleyin.</p>
+  </div>
+</section>
+
+<!-- ======================================================= SLAVE -->
+<section class="page wide" id="page-slave">
+  <div class="pagehead"><h1>Slave (RTU simülatörü)</h1>
+    <div class="toolbar">
+      <button type="button" id="s-btn-save" title="Nokta listesini sunucuya kaydet; açılışta yüklenir">Listeyi kaydet</button>
+      <button type="button" id="s-btn-demo">Demo yükle</button>
+    </div>
+  </div>
+  <div class="cols2 slavetop">
+    <div class="card">
+      <h2>Sunucu</h2>
+      <form id="s-start" class="grid g4" autocomplete="off">
+        <label>Dinleme adresi<input name="host" value="0.0.0.0"><small>0.0.0.0 = tüm ağ arayüzleri</small></label>
+        <label>Port<input name="port" type="number" value="2404" min="0" max="65535"></label>
+        <label>CA<input name="ca" type="number" value="1" min="0" max="65535"></label>
+        <label>Select süresi (s)<input name="select_timeout" type="number" value="10" step="0.5" min="0.5"></label>
+        <details class="span4"><summary>APCI parametreleri</summary>
+          <div class="grid g6">
+            <label>k<input name="k" type="number" value="12" min="1"></label>
+            <label>w<input name="w" type="number" value="8" min="1"></label>
+            <label>t0<input name="t0" type="number" value="30" step="0.1"></label>
+            <label>t1<input name="t1" type="number" value="15" step="0.1"></label>
+            <label>t2<input name="t2" type="number" value="10" step="0.1"></label>
+            <label>t3<input name="t3" type="number" value="20" step="0.1"></label>
+          </div>
+        </details>
+        <div class="row span4">
+          <label class="chk"><input type="checkbox" name="send_eoi" checked> STARTDT sonrası başlatma sonu (M_EI_NA_1)</label>
+          <span class="grow"></span>
+          <button type="submit" class="primary" id="s-btn-start">Başlat</button>
+          <button type="button" id="s-btn-stop">Durdur</button>
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Bağlı master'lar</h2>
+      <div id="s-connections" class="conns"><p class="muted">Bağlantı yok.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>İzleme noktaları <span class="muted">(<span id="s-points-count">0</span>)</span></h2>
+    <p class="note">İletim modu noktanın ne zaman gönderileceğini belirler: <b>Spontan</b> değişince (ölü bant aşılırsa) COT 3 · <b>Döngüsel</b> periyodik COT 1 · <b>Arka plan</b> periyodik COT 2 · <b>Sadece GI</b> yalnız sorguda. Komut geri bildirimleri her zaman COT 11 ile gider.</p>
+    <div class="tablewrap">
+      <table class="data" id="s-points">
+        <thead><tr><th>IOA</th><th>Ad</th><th>Tip</th><th>Değer</th><th>Kalite</th><th>Simülasyon</th><th>İletim</th><th title="Genel sorgu yanıtına dahil">GI</th><th title="Gönderim sayısı">Gön.</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <form id="s-add-point" class="addrow" autocomplete="off">
+      <input name="ioa" placeholder="IOA (100 / 10.1.1)" required class="w120">
+      <select name="type_id" id="s-point-type"></select>
+      <input name="name" placeholder="Ad">
+      <input name="value" placeholder="Değer" value="0" class="w80">
+      <select name="sim" id="s-sim-sel"></select>
+      <select name="tx" id="s-tx-sel"></select>
+      <input name="tx_period" type="number" value="10" step="0.5" min="0.5" class="w70" title="İletim periyodu (s)">
+      <input name="deadband" type="number" value="0" step="any" min="0" class="w70" title="Ölü bant">
+      <button type="submit">Nokta ekle</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Kontrol noktaları (komut alıcıları) <span class="muted">(<span id="s-controls-count">0</span>)</span></h2>
+    <div class="tablewrap">
+      <table class="data" id="s-controls">
+        <thead><tr><th>IOA</th><th>Ad</th><th>Tip</th><th>Geri bildirim IOA</th><th>SBO zorunlu</th><th>Son değer</th><th>Durum</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <form id="s-add-control" class="addrow" autocomplete="off">
+      <input name="ioa" placeholder="IOA (1000 / 10.1.200)" required class="w120">
+      <select name="type_id" id="s-control-type"></select>
+      <input name="name" placeholder="Ad">
+      <input name="feedback_ioa" placeholder="Geri bildirim IOA" class="w120">
+      <label class="chk"><input type="checkbox" name="sbo_required"> SBO zorunlu</label>
+      <button type="submit">Kontrol ekle</button>
+    </form>
+  </div>
+</section>
+
+<!-- ======================================================= BİLGİ -->
+<section class="page" id="page-bilgi"><div id="info-root" class="infopage"><p class="muted">Yükleniyor…</p></div></section>
+
+</main>
+
+<dialog id="modal"><form method="dialog" id="modal-form"><div class="mhead"><h2 id="modal-title"></h2><button value="cancel" class="icon" formnovalidate>✕</button></div><div id="modal-body"></div><div class="mfoot" id="modal-foot"></div></form></dialog>
+<div id="toast"></div>
+
+<script src="/static/js/core.js"></script>
+<script src="/static/js/settings.js"></script>
+<script src="/static/js/frames.js"></script>
+<script src="/static/js/points.js"></script>
+<script src="/static/js/commands.js"></script>
+<script src="/static/js/dashboard.js"></script>
+<script src="/static/js/slave.js"></script>
+<script src="/static/js/info.js"></script>
+<script>App.start();</script>
+</body>
+</html>
